@@ -1,0 +1,8 @@
+__pycache__/
+*.bak
+# Persönliche Daten der App, falls sie je hier landen
+config.json
+tasks.json
+archive.json
+todo_pending.json
+msal_cache.bin
