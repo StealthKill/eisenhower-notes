@@ -6,3 +6,5 @@ tasks.json
 archive.json
 todo_pending.json
 msal_cache.bin
+*.defekt-*
+*.tmp

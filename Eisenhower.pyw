@@ -24,17 +24,31 @@ PENDING = os.path.join(APPDIR, "todo_pending.json")   # am PC erledigt, noch nic
 GRAPH = "https://graph.microsoft.com/v1.0"
 PHONE = "☎ "
 # ---------- Daten ----------
+DEFEKT = []    # Sicherungen beschädigter Dateien, die die App noch melden muss
+
 def load(path):
+    """Beschädigte Dateien werden beiseitegelegt, damit das nächste Speichern sie nicht überschreibt."""
     try:
         with open(path, encoding="utf-8") as f:
-            return json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError):
+            data = json.load(f)
+        if isinstance(data, list):
+            return data
+    except FileNotFoundError:
         return []
+    except ValueError:
+        pass
+    backup = f"{path}.defekt-{datetime.now():%Y%m%d-%H%M%S}"
+    os.replace(path, backup)
+    DEFEKT.append(backup)
+    return []
 
 def save(path, data):
     os.makedirs(APPDIR, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
+    tmp = path + ".tmp"                # erst vollständig schreiben, dann tauschen: Absturz lässt die alte Datei heil
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+        f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, path)
 
 def load_config():
     """Fehlt die Datei: {}. Unlesbar: None, damit sie nicht überschrieben wird."""
@@ -440,6 +454,9 @@ class App:
 
     # --- Hintergrund ---
     def poll_queue(self):
+        while DEFEKT:
+            self.notify("Datei beschädigt", "Eine Datei war nicht lesbar, die App beginnt sie neu.\n"
+                                            f"Die beschädigte Fassung liegt hier:\n{DEFEKT.pop()}")
         try:
             while True:
                 m = self.q.get_nowait()

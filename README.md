@@ -49,6 +49,8 @@ Offene Einträge der Liste erscheinen unter „Sofort erledigen“. Abgehakt wir
 
 Alles liegt lokal und unverschlüsselt in `%APPDATA%\EisenhowerNotes`. Mit eingerichtetem Abgleich liegt dort auch `msal_cache.bin` mit deiner Microsoft-Anmeldung. **Diese Datei nie weitergeben.** Ohne Abgleich baut die App keine Internetverbindung auf.
 
+Ist eine Aufgabendatei beschädigt, legt die App sie als `….defekt-<Datum>` im selben Ordner ab, meldet das und beginnt mit einer leeren Liste.
+
 ## Entfernen
 
 App beenden (Task-Manager, `pythonw.exe`), dann `Eisenhower.pyw` und den Ordner `%APPDATA%\EisenhowerNotes` löschen. Den Autostart entfernt dieser PowerShell-Befehl:

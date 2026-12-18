@@ -29,6 +29,36 @@ class Config(unittest.TestCase):
             self.assertIsNone(e.load_config())
 
 
+class Dateien(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.addCleanup(e.DEFEKT.clear)
+        e.APPDIR = tmp.name
+        self.path = os.path.join(tmp.name, "tasks.json")
+
+    def test_fehlt(self):
+        self.assertEqual(e.load(self.path), [])
+        self.assertEqual(e.DEFEKT, [])
+
+    def test_defekt_wird_gesichert(self):
+        for inhalt in (b'[{"text": "Anr', b"", b"\xff\xfe", b"{}"):
+            e.DEFEKT.clear()
+            with open(self.path, "wb") as f:
+                f.write(inhalt)
+            self.assertEqual(e.load(self.path), [])
+            e.save(self.path, [{"text": "neu"}])
+            with open(e.DEFEKT[0], "rb") as f:
+                self.assertEqual(f.read(), inhalt)
+            self.assertEqual(e.load(self.path), [{"text": "neu"}])
+
+    def test_abbruch_beim_speichern_laesst_alte_datei_heil(self):
+        e.save(self.path, [{"text": "alt"}])
+        with self.assertRaises(TypeError):
+            e.save(self.path, [{"text": "neu"}, object()])
+        self.assertEqual(e.load(self.path), [{"text": "alt"}])
+
+
 class Aufgaben(unittest.TestCase):
     def test_quadrant(self):
         t = {"wichtig": True, "dringend": False}
